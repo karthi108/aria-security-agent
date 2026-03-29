@@ -229,7 +229,7 @@ MSc Computer Science (Cybersecurity) — EPITA Paris, 2026
 
 
 
-\[!\[LinkedIn](https://img.shields.io/badge/LinkedIn-karthikeyan108-blue?style=flat-square\&logo=linkedin)](https://linkedin.com/in/karthikeyan108)
+[!\[LinkedIn](https://img.shields.io/badge/LinkedIn-karthikeyan108-blue?style=flat-square\&logo=linkedin)](https://linkedin.com/in/karthikeyan108)
 
-\[!\[Portfolio](https://img.shields.io/badge/Portfolio-karthikeyanpf.netlify.app-teal?style=flat-square)](https://karthikeyanpf.netlify.app)
+[!\[Portfolio](https://img.shields.io/badge/Portfolio-karthikeyanpf.netlify.app-teal?style=flat-square)](https://karthikeyanpf.netlify.app)
 
