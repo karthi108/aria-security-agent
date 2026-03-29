@@ -1,4 +1,4 @@
-\# ARIA — Autonomous Reconnaissance \& Intelligence Agent
+# ARIA — Autonomous Reconnaissance \& Intelligence Agent
 
 
 
@@ -9,7 +9,7 @@
 
 
 
-\## What is ARIA?
+## What is ARIA?
 
 
 
@@ -29,7 +29,7 @@ Built as a portfolio project demonstrating agentic AI + cybersecurity engineerin
 
 
 
-\## Demo
+## Demo
 
 ```
 
@@ -53,7 +53,7 @@ Output: 318 subdomains found
 
 
 
-\## Architecture
+## Architecture
 
 ```
 
@@ -97,7 +97,7 @@ User speaks domain
 
 
 
-\## Features
+## Features
 
 
 
@@ -121,7 +121,7 @@ User speaks domain
 
 
 
-\## Tech Stack
+## Tech Stack
 
 
 
@@ -151,11 +151,11 @@ User speaks domain
 
 
 
-\## Setup
+## Setup
 
 ```bash
 
-\# 1. Clone the repo
+# 1. Clone the repo
 
 git clone https://github.com/karthi108/aria-security-agent.git
 
@@ -163,25 +163,25 @@ cd aria-security-agent
 
 
 
-\# 2. Install dependencies
+# 2. Install dependencies
 
 pip install -r requirements.txt
 
 
 
-\# 3. Create .env file
+# 3. Create .env file
 
 echo "ANTHROPIC\_API\_KEY=your\_key\_here" > .env
 
 
 
-\# 4. Run
+# 4. Run
 
 python app.py
 
 
 
-\# 5. Open browser
+# 5. Open browser
 
 http://localhost:5000
 
@@ -197,7 +197,7 @@ http://localhost:5000
 
 
 
-\## Usage
+## Usage
 
 
 
@@ -219,7 +219,7 @@ http://localhost:5000
 
 
 
-\## Author
+## Author
 
 
 
