@@ -1,0 +1,9 @@
+flask
+anthropic
+SpeechRecognition
+pyttsx3
+pyaudio
+python-dotenv
+requests
+dnspython
+builtwith

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ARIA - Autonomous Reconnaissance & Intelligence Agent</title>
+<style>
+  :root {
+    --bg:       #0d1117;
+    --bg2:      #161b22;
+    --bg3:      #21262d;
+    --green:    #1abc9c;
+    --green2:   #16a085;
+    --blue:     #58a6ff;
+    --yellow:   #f0c040;
+    --red:      #ff6b6b;
+    --text:     #c9d1d9;
+    --muted:    #6e7681;
+    --border:   #30363d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  /* ── HEADER ── */
+  .header { text-align: center; margin-bottom: 28px; }
+  .logo {
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: 12px;
+    color: var(--green);
+    text-shadow: 0 0 20px rgba(26,188,156,0.4);
+  }
+  .tagline { color: var(--muted); letter-spacing: 3px; font-size: 12px; margin-top: 6px; }
+
+  /* ── INPUT BAR ── */
+  .input-bar {
+    display: flex; gap: 10px; max-width: 800px; margin: 0 auto 20px;
+  }
+  .input-bar input {
+    flex: 1;
+    background: var(--bg2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 14px; font-family: inherit; font-size: 14px;
+    outline: none; transition: border-color .2s;
+  }
+  .input-bar input:focus { border-color: var(--green); }
+  .btn {
+    padding: 10px 18px; border: none; border-radius: 6px;
+    cursor: pointer; font-family: inherit; font-size: 14px;
+    font-weight: 700; transition: all .2s;
+  }
+  .btn-green { background: var(--green); color: #000; }
+  .btn-green:hover { background: var(--green2); }
+  .btn-blue { background: var(--blue); color: #000; }
+  .btn-blue:hover { opacity: .85; }
+  .btn-muted { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+  .btn-muted:hover { border-color: var(--green); color: var(--green); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* ── STATUS BAR ── */
+  .status-bar {
+    display: flex; align-items: center; gap: 10px;
+    max-width: 800px; margin: 0 auto 24px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 14px;
+  }
+  .status-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--muted); flex-shrink: 0;
+  }
+  .status-dot.idle    { background: var(--muted); }
+  .status-dot.active  { background: var(--green); animation: pulse 1s infinite; }
+  .status-dot.speaking{ background: var(--blue);  animation: pulse .7s infinite; }
+  .status-dot.error   { background: var(--red); }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 0 currentColor; opacity:1; }
+    50%      { box-shadow: 0 0 0 5px transparent; opacity:.6; }
+  }
+  #status-text { color: var(--text); }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .full-width { grid-column: 1 / -1; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px;
+  }
+  .card-title {
+    color: var(--blue); font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .tool-status-badge {
+    font-size: 10px; padding: 2px 8px; border-radius: 10px;
+    background: var(--bg3); color: var(--muted); margin-left: auto;
+  }
+  .card-title .tool-status-badge.running { background: rgba(88,166,255,.15); color: var(--blue); }
+  .card-title .tool-status-badge.done    { background: rgba(26,188,156,.15); color: var(--green); }
+  .card-title .tool-status-badge.error   { background: rgba(255,107,107,.15); color: var(--red); }
+
+  .tool-result {
+    color: var(--muted); font-size: 12px; line-height: 1.6;
+    max-height: 160px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+  }
+  .tool-result.filled { color: var(--text); }
+
+  /* ── TOOL CARDS GRID ── */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    max-width: 1200px;
+    margin: 0 auto 20px;
+  }
+  @media (max-width: 900px) { .tools-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .tools-grid { grid-template-columns: 1fr; } .main-grid { grid-template-columns: 1fr; } }
+
+  /* ── MITRE TABLE ── */
+  .mitre-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .mitre-table th {
+    text-align: left; color: var(--muted); font-weight: 600;
+    border-bottom: 1px solid var(--border); padding: 6px 10px;
+    text-transform: uppercase; letter-spacing: 1px; font-size: 10px;
+  }
+  .mitre-table td { padding: 8px 10px; border-bottom: 1px solid rgba(48,54,61,.6); vertical-align: top; }
+  .mitre-table tr:last-child td { border-bottom: none; }
+  .technique-id { color: var(--yellow); font-weight: 700; }
+  .technique-name { color: var(--text); }
+  .technique-tactic { color: var(--blue); }
+  .technique-reason { color: var(--muted); }
+
+  /* ── BRIEFING BOX ── */
+  .briefing-box {
+    background: rgba(26,188,156,.07);
+    border: 1px solid rgba(26,188,156,.3);
+    border-radius: 6px; padding: 16px;
+    color: var(--green); font-size: 15px; line-height: 1.7;
+    min-height: 60px;
+  }
+  .briefing-placeholder { color: var(--muted); font-style: italic; }
+
+  /* ── ACTION BUTTONS ── */
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+  /* ── CONVERSATION LOG ── */
+  .log-entry {
+    background: var(--bg3); border-left: 3px solid var(--border);
+    border-radius: 0 6px 6px 0; padding: 12px 14px; margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .log-entry.active { border-left-color: var(--green); }
+  .log-target { color: var(--blue); font-weight: 700; margin-bottom: 4px; }
+  .log-summary { color: var(--muted); line-height: 1.5; }
+  .log-time { color: var(--muted); font-size: 10px; float: right; }
+
+  /* ── SCROLLBARS ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── SPINNER ── */
+  .spinner {
+    display: inline-block; width: 12px; height: 12px;
+    border: 2px solid var(--bg3); border-top-color: var(--blue);
+    border-radius: 50%; animation: spin .7s linear infinite;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  section { margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">A R I A</div>
+  <div class="tagline">Autonomous Reconnaissance &amp; Intelligence Agent</div>
+</div>
+
+<!-- INPUT BAR -->
+<div class="input-bar">
+  <input id="target-input" type="text" placeholder="Enter domain (e.g. example.com)" autocomplete="off" />
+  <button class="btn btn-green" id="btn-investigate" onclick="startInvestigation()">Investigate</button>
+  <button class="btn btn-blue" id="btn-voice" onclick="startVoice()">&#127897; Voice</button>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-bar" style="max-width:1200px">
+  <div class="status-dot idle" id="status-dot"></div>
+  <span id="status-text">Idle &mdash; Enter a domain to begin.</span>
+</div>
+
+<!-- TOOL CARDS -->
+<div class="tools-grid" id="tools-grid">
+  <div class="card" id="card-subdomain_enum">
+    <div class="card-title">
+      Subdomain Enumeration
+      <span class="tool-status-badge" id="badge-subdomain_enum">Pending</span>
+    </div>
+    <div class="tool-result" id="result-subdomain_enum">Waiting...</div>
+  </div>
+  <div class="card" id="card-tech_fingerprint">
+    <div class="card-title">
+      Technology Fingerprint
+      <span class="tool-status-badge" id="badge-tech_fingerprint">Pending</span>
+    </div>
+    <div class="tool-result" id="result-tech_fingerprint">Waiting...</div>
+  </div>
+  <div class="card" id="card-ssl_inspector">
+    <div class="card-title">
+      SSL / TLS Inspector
+      <span class="tool-status-badge" id="badge-ssl_inspector">Pending</span>
+    </div>
+    <div class="tool-result" id="result-ssl_inspector">Waiting...</div>
+  </div>
+  <div class="card" id="card-cve_lookup">
+    <div class="card-title">
+      CVE Lookup
+      <span class="tool-status-badge" id="badge-cve_lookup">Pending</span>
+    </div>
+    <div class="tool-result" id="result-cve_lookup">Waiting...</div>
+  </div>
+  <div class="card" id="card-breach_check">
+    <div class="card-title">
+      Breach Check
+      <span class="tool-status-badge" id="badge-breach_check">Pending</span>
+    </div>
+    <div class="tool-result" id="result-breach_check">Waiting...</div>
+  </div>
+  <div class="card" id="card-mitre_mapper">
+    <div class="card-title">
+      MITRE ATT&amp;CK Mapper
+      <span class="tool-status-badge" id="badge-mitre_mapper">Pending</span>
+    </div>
+    <div class="tool-result" id="result-mitre_mapper">Waiting...</div>
+  </div>
+</div>
+
+<!-- MITRE TABLE + BRIEFING -->
+<div class="main-grid" style="max-width:1200px;margin:0 auto 20px;">
+  <!-- MITRE Panel -->
+  <div class="card">
+    <div class="card-title">MITRE ATT&CK Techniques</div>
+    <div style="overflow-x:auto;">
+      <table class="mitre-table" id="mitre-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Tactic</th><th>Why It Applies</th>
+          </tr>
+        </thead>
+        <tbody id="mitre-body">
+          <tr><td colspan="4" style="color:var(--muted);text-align:center;padding:20px;">
+            Waiting for analysis...
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Final Briefing -->
+  <div class="card">
+    <div class="card-title">Final Threat Briefing</div>
+    <div class="briefing-box" id="briefing-box">
+      <span class="briefing-placeholder">ARIA's spoken summary will appear here after investigation completes.</span>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-green" id="btn-read" onclick="startReading()" disabled>&#9654; Read Aloud</button>
+      <button class="btn btn-muted" id="btn-stop-audio" onclick="stopAudio()" disabled>&#9646;&#9646; Stop Audio</button>
+      <button class="btn btn-muted" id="btn-report" onclick="downloadReport()" disabled>&#128196; Download Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONVERSATION LOG -->
+<div style="max-width:1200px;margin:0 auto;">
+  <div class="card">
+    <div class="card-title">Conversation Log</div>
+    <div id="conv-log" style="max-height:220px;overflow-y:auto;">
+      <div style="color:var(--muted);text-align:center;padding:16px;font-size:12px;">
+        No investigations yet this session.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SESSION_ID = 'sess_' + Math.random().toString(36).slice(2);
+let currentResult = null;
+let lastSummary = '';
+let sseSource = null;
+
+// ── Utility ─────────────────────────────────────────────────────────────────
+function setStatus(msg, mode) {
+  document.getElementById('status-text').textContent = msg;
+  const dot = document.getElementById('status-dot');
+  dot.className = 'status-dot ' + (mode || 'idle');
+}
+
+function resetCards() {
+  const tools = ['subdomain_enum','tech_fingerprint','ssl_inspector','cve_lookup','breach_check','mitre_mapper'];
+  tools.forEach(t => {
+    document.getElementById('result-' + t).textContent = 'Waiting...';
+    document.getElementById('result-' + t).className = 'tool-result';
+    const badge = document.getElementById('badge-' + t);
+    badge.textContent = 'Pending';
+    badge.className = 'tool-status-badge';
+  });
+  document.getElementById('mitre-body').innerHTML =
+    '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:20px;">Waiting for analysis...</td></tr>';
+  document.getElementById('briefing-box').innerHTML =
+    '<span class="briefing-placeholder">ARIA\'s spoken summary will appear here after investigation completes.</span>';
+  document.getElementById('btn-read').disabled = true;
+  document.getElementById('btn-stop-audio').disabled = true;
+  document.getElementById('btn-report').disabled = true;
+}
+
+function formatResult(data) {
+  if (!data) return 'No data';
+  if (typeof data === 'string') return data;
+  try { return JSON.stringify(data, null, 2); }
+  catch(e) { return String(data); }
+}
+
+function renderToolResult(toolName, result) {
+  const el = document.getElementById('result-' + toolName);
+  if (!el) return;
+  el.className = 'tool-result filled';
+
+  if (toolName === 'subdomain_enum' && result.subdomains) {
+    const subs = result.subdomains.slice(0, 8);
+    el.textContent = subs.length
+      ? `Found ${result.count} subdomains:\n` + subs.join('\n') + (result.count > 8 ? `\n... +${result.count-8} more` : '')
+      : 'No subdomains found.';
+
+  } else if (toolName === 'tech_fingerprint') {
+    if (result.error) { el.textContent = result.error; el.style.color='var(--red)'; return; }
+    const lines = [];
+    if (result.server) lines.push('Server: ' + result.server);
+    if (result.x_powered_by) lines.push('X-Powered-By: ' + result.x_powered_by);
+    if (result.detected_frameworks) lines.push('Frameworks: ' + result.detected_frameworks.join(', '));
+    if (result.cookies) lines.push('Cookies: ' + result.cookies.join(', '));
+    if (result.status_code) lines.push('Status: ' + result.status_code);
+    el.textContent = lines.length ? lines.join('\n') : JSON.stringify(result, null, 2);
+
+  } else if (toolName === 'ssl_inspector') {
+    if (result.error) { el.textContent = result.error; el.style.color='var(--red)'; return; }
+    const expColor = result.expiry_status === 'OK' ? 'var(--green)' : result.expiry_status === 'WARNING' ? 'var(--yellow)' : 'var(--red)';
+    el.innerHTML = `Issuer: ${result.issuer || 'N/A'}\nSubject: ${result.subject || 'N/A'}\nExpiry: <span style="color:${expColor}">${result.not_after} (${result.days_until_expiry}d)</span>\nSANs: ${(result.sans||[]).slice(0,3).join(', ')}${result.san_count > 3 ? ` +${result.san_count-3} more` : ''}`;
+
+  } else if (toolName === 'cve_lookup') {
+    const cves = result.cves || [];
+    if (!cves.length) { el.textContent = 'No CVEs found.'; return; }
+    el.textContent = cves.slice(0,4).map(c =>
+      `${c.id} [${c.severity}/${c.cvss_score||'?'}]\n${c.description.slice(0,80)}...`
+    ).join('\n\n');
+
+  } else if (toolName === 'breach_check') {
+    const breaches = result.breaches || [];
+    if (!breaches.length) { el.textContent = result.note || 'No breaches found.'; return; }
+    el.textContent = breaches.map(b =>
+      `${b.name} (${b.breach_date})\nPwned: ${(b.pwn_count||0).toLocaleString()}\nData: ${(b.data_classes||[]).join(', ')}`
+    ).join('\n\n');
+
+  } else if (toolName === 'mitre_mapper') {
+    const techs = result.techniques || [];
+    el.textContent = techs.length
+      ? techs.map(t => `${t.technique_id}: ${t.name}`).join('\n')
+      : (result.error || 'No techniques mapped.');
+    renderMitreTable(techs);
+
+  } else {
+    el.textContent = formatResult(result);
+  }
+}
+
+function renderMitreTable(techniques) {
+  const tbody = document.getElementById('mitre-body');
+  if (!techniques || !techniques.length) return;
+  tbody.innerHTML = techniques.map(t => `
+    <tr>
+      <td class="technique-id">${t.technique_id || ''}</td>
+      <td class="technique-name">${t.name || ''}</td>
+      <td class="technique-tactic">${t.tactic || ''}</td>
+      <td class="technique-reason">${t.reason || ''}</td>
+    </tr>`).join('');
+}
+
+// ── SSE Progress ─────────────────────────────────────────────────────────────
+function startSSE() {
+  if (sseSource) { sseSource.close(); }
+  sseSource = new EventSource('/progress?session_id=' + SESSION_ID);
+  sseSource.onmessage = function(e) {
+    const data = JSON.parse(e.data);
+    if (data.keepalive) return;
+    if (data.tool) {
+      const badge = document.getElementById('badge-' + data.tool);
+      if (badge) {
+        if (data.status === 'running') {
+          badge.textContent = 'Running';
+          badge.className = 'tool-status-badge running';
+          setStatus('Running: ' + data.tool.replace(/_/g,' '), 'active');
+        } else if (data.status === 'done') {
+          badge.textContent = 'Done';
+          badge.className = 'tool-status-badge done';
+          if (data.result) renderToolResult(data.tool, data.result);
+        }
+      }
+    }
+    if (data.done) {
+      sseSource.close();
+      sseSource = null;
+    }
+  };
+  sseSource.onerror = function() {
+    if (sseSource) { sseSource.close(); sseSource = null; }
+  };
+}
+
+// ── Investigation ─────────────────────────────────────────────────────────────
+async function startInvestigation() {
+  const target = document.getElementById('target-input').value.trim();
+  if (!target) { alert('Please enter a target domain.'); return; }
+
+  resetCards();
+  setStatus('Initializing investigation for ' + target + '...', 'active');
+  document.getElementById('btn-investigate').disabled = true;
+
+  startSSE();
+
+  try {
+    const resp = await fetch('/investigate', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({target, session_id: SESSION_ID})
+    });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error);
+
+    currentResult = data;
+    lastSummary = data.summary || '';
+
+    // Render briefing
+    const briefing = document.getElementById('briefing-box');
+    briefing.innerHTML = lastSummary
+      ? lastSummary.replace(/\n/g,'<br>')
+      : '<span class="briefing-placeholder">No summary generated.</span>';
+
+    // Render MITRE if not already done
+    if (data.mitre && data.mitre.length) renderMitreTable(data.mitre);
+
+    // Render any tools not yet shown via SSE
+    if (data.findings) {
+      Object.entries(data.findings).forEach(([tool, result]) => {
+        const badge = document.getElementById('badge-' + tool);
+        if (badge && badge.textContent !== 'Done') {
+          badge.textContent = 'Done';
+          badge.className = 'tool-status-badge done';
+          renderToolResult(tool, result);
+        }
+      });
+    }
+
+    setStatus('Investigation complete. Ready.', 'idle');
+    document.getElementById('btn-read').disabled = false;
+    document.getElementById('btn-report').disabled = false;
+    addToLog(target, lastSummary, data);
+
+  } catch(err) {
+    setStatus('Error: ' + err.message, 'error');
+  } finally {
+    document.getElementById('btn-investigate').disabled = false;
+  }
+}
+
+// ── Voice Input ────────────────────────────────────────────────────────────
+async function startVoice() {
+  setStatus('Listening... speak your target domain now.', 'active');
+  document.getElementById('btn-voice').disabled = true;
+  try {
+    const resp = await fetch('/listen', {method:'POST'});
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error);
+    document.getElementById('target-input').value = data.transcript;
+    setStatus('Heard: "' + data.transcript + '" — starting investigation...', 'active');
+    setTimeout(() => startInvestigation(), 500);
+  } catch(err) {
+    setStatus('Voice error: ' + err.message, 'error');
+  } finally {
+    document.getElementById('btn-voice').disabled = false;
+  }
+}
+
+// ── TTS ────────────────────────────────────────────────────────────────────
+function extractSpokenSummary(text) {
+  // Only speak the short "Investigation complete..." sentence, not the whole report
+  if (!text) return '';
+  const match = text.match(/Investigation complete[^.!?]*[.!?][^.!?]*[.!?]?/i);
+  if (match) return match[0].trim();
+  // Fallback: first 2 sentences
+  const sentences = text.match(/[^.!?]+[.!?]+/g) || [];
+  return sentences.slice(0, 2).join(' ').trim() || text.slice(0, 300);
+}
+
+async function startReading() {
+  if (!lastSummary) return;
+  document.getElementById('btn-read').disabled = true;
+  document.getElementById('btn-stop-audio').disabled = false;
+  setStatus('Speaking...', 'speaking');
+  try {
+    await fetch('/speak', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text: extractSpokenSummary(lastSummary)})
+    });
+  } catch(e) { console.warn('TTS error', e); }
+  document.getElementById('btn-stop-audio').disabled = true;
+  document.getElementById('btn-read').disabled = false;
+  setStatus('Done. Ready for next target.', 'idle');
+}
+
+async function stopAudio() {
+  try {
+    await fetch('/speak/stop', {method: 'POST'});
+  } catch(e) { console.warn('Stop error', e); }
+  document.getElementById('btn-stop-audio').disabled = true;
+  document.getElementById('btn-read').disabled = false;
+  setStatus('Audio stopped.', 'idle');
+}
+
+// ── Report ─────────────────────────────────────────────────────────────────
+async function downloadReport() {
+  if (!currentResult) return;
+  try {
+    const resp = await fetch('/report', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        findings: currentResult.findings || {},
+        target: currentResult.target || '',
+        summary: currentResult.summary || '',
+        mitre: currentResult.mitre || []
+      })
+    });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error);
+    alert('Report saved: ' + data.filename);
+  } catch(e) {
+    alert('Report error: ' + e.message);
+  }
+}
+
+// ── Conversation Log ───────────────────────────────────────────────────────
+function addToLog(target, summary, data) {
+  const log = document.getElementById('conv-log');
+  // Remove placeholder
+  const placeholder = log.querySelector('div[style]');
+  if (placeholder && placeholder.textContent.includes('No investigations')) placeholder.remove();
+
+  const entry = document.createElement('div');
+  entry.className = 'log-entry active';
+  const now = new Date().toLocaleTimeString();
+  const toolCount = Object.keys(data.findings || {}).length;
+  entry.innerHTML = `
+    <div class="log-target">${target} <span class="log-time">${now}</span></div>
+    <div class="log-summary">${(summary || 'No summary.').slice(0, 200)}${summary && summary.length > 200 ? '...' : ''}</div>
+    <div style="color:var(--muted);font-size:10px;margin-top:6px;">${toolCount} tools run | ${(data.mitre||[]).length} MITRE techniques</div>`;
+  log.insertBefore(entry, log.firstChild);
+}
+
+// ── Enter key ──────────────────────────────────────────────────────────────
+document.getElementById('target-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') startInvestigation();
+});
+</script>
+</body>
+</html>
