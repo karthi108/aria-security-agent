@@ -5,21 +5,6 @@
 > Voice-controlled AI security agent that autonomously investigates domains,
 
 > maps attack surfaces, and delivers spoken threat briefings in real time.
-
-
-
-!\[Python](https://img.shields.io/badge/Python-3.10+-blue?style=flat-square\&logo=python)
-
-!\[Flask](https://img.shields.io/badge/Flask-2.x-black?style=flat-square\&logo=flask)
-
-!\[Claude](https://img.shields.io/badge/Powered%20by-Claude%20AI-orange?style=flat-square)
-
-!\[MITRE](https://img.shields.io/badge/MITRE-ATT%26CK-red?style=flat-square)
-
-!\[License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
-
-
-
 \---
 
 
@@ -30,7 +15,7 @@
 
 ARIA is an autonomous cybersecurity recon agent. You give it a target domain —
 
-it runs 6 security tools in sequence, reasons over the findings using Claude AI,
+it runs 6 security tools in sequence,
 
 maps everything to MITRE ATT\&CK, and speaks a threat briefing back to you.
 
@@ -80,7 +65,7 @@ User speaks domain
 
 &#x20;      ↓
 
-&#x20; ReAct Agent (Claude claude-sonnet-4-20250514)
+&#x20; ReAct Agent 
 
 &#x20;      ↓
 
